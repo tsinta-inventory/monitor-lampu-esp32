@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Monitor Lampu ESP32</title>
+  <title>Monitor & Kontrol Lampu ESP32</title>
   <style>
+    * {
+      box-sizing: border-box;
+    }
     body {
       margin: 0;
       font-family: Arial, sans-serif;
@@ -14,29 +17,43 @@
       justify-content: center;
       align-items: center;
       min-height: 100vh;
+      padding: 16px;
     }
     .card {
       background: #1e293b;
-      padding: 24px;
+      padding: 22px;
       border-radius: 14px;
-      width: 90%;
-      max-width: 340px;
+      width: 100%;
+      max-width: 360px;
       text-align: center;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+    }
+    h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+    .pins {
+      margin-top: 4px;
+      font-size: 12px;
+      color: #94a3b8;
     }
     .status {
-      margin: 12px 0 20px;
+      margin: 12px 0 16px;
       padding: 8px 12px;
       border-radius: 8px;
       background: #0f172a;
       color: #60a5fa;
       font-weight: bold;
-      font-size: 14px;
+      font-size: 13px;
     }
     .lamps {
       display: flex;
       justify-content: center;
       gap: 24px;
-      margin: 16px 0;
+      margin: 14px 0 18px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #0f172a;
     }
     .lamp-item {
       display: flex;
@@ -45,10 +62,11 @@
       gap: 8px;
       font-size: 12px;
       color: #cbd5e1;
+      font-weight: bold;
     }
     .bulb {
-      width: 46px;
-      height: 46px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       border: 2px solid #64748b;
       transition: 0.2s;
@@ -59,8 +77,66 @@
     .kuning-on { background: #eab308; box-shadow: 0 0 16px #eab308; }
     .hijau-off { background: #1b3b28; }
     .hijau-on { background: #22c55e; box-shadow: 0 0 16px #22c55e; }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 12px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-bottom: 8px;
+      transition: 0.15s;
+    }
+    .btn:active {
+      transform: scale(0.98);
+    }
+    .btn-auto {
+      background: #2563eb;
+      color: #ffffff;
+    }
+    .btn-stop-auto {
+      background: #475569;
+      color: #ffffff;
+    }
+    .btn-off {
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: 12px;
+      font-weight: bold;
+      color: #94a3b8;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+    .manual-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .btn-merah {
+      background: #ef4444;
+      color: #ffffff;
+      margin-bottom: 0;
+      padding: 10px 6px;
+    }
+    .btn-kuning {
+      background: #eab308;
+      color: #0f172a;
+      margin-bottom: 0;
+      padding: 10px 6px;
+    }
+    .btn-hijau {
+      background: #22c55e;
+      color: #0f172a;
+      margin-bottom: 0;
+      padding: 10px 6px;
+    }
     .note {
-      margin-top: 16px;
+      margin-top: 14px;
       font-size: 11px;
       color: #94a3b8;
     }
@@ -69,7 +145,9 @@
 <body>
   <div class="card">
     <h2>MONITOR LAMPU ESP32</h2>
+    <div class="pins">Pins: D21 (Merah) • D22 (Kuning) • D23 (Hijau)</div>
     <div id="statusText" class="status">MEMUAT STATUS...</div>
+
     <div class="lamps">
       <div class="lamp-item">
         <div id="bulbMerah" class="bulb merah-off"></div>
@@ -84,6 +162,32 @@
         <span>D23</span>
       </div>
     </div>
+
+    <button class="btn btn-auto" onclick="kirimPerintah('auto', 'merah', 'OTOMATIS (10 DETIK) • MERAH', 'merah')">
+      MODE OTOMATIS (10 DETIK)
+    </button>
+
+    <button class="btn btn-stop-auto" onclick="kirimPerintah('stop', 'mati', 'STOP / LAMPU MATI', null)">
+      STOP OTOMATIS
+    </button>
+
+    <button class="btn btn-off" onclick="kirimPerintah('stop', 'mati', 'STOP / LAMPU MATI', null)">
+      STOP / LAMPU MATI
+    </button>
+
+    <div class="section-title">KONTROL MANUAL</div>
+    <div class="manual-grid">
+      <button class="btn btn-merah" onclick="kirimPerintah('manual', 'merah', 'MANUAL - MERAH', 'merah')">
+        MERAH<br />(D21)
+      </button>
+      <button class="btn btn-kuning" onclick="kirimPerintah('manual', 'kuning', 'MANUAL - KUNING', 'kuning')">
+        KUNING<br />(D22)
+      </button>
+      <button class="btn btn-hijau" onclick="kirimPerintah('manual', 'hijau', 'MANUAL - HIJAU', 'hijau')">
+        HIJAU<br />(D23)
+      </button>
+    </div>
+
     <div id="rawInfo" class="note">Menghubungkan ke Firebase...</div>
   </div>
 
@@ -105,6 +209,28 @@
 
       document.getElementById("statusText").textContent = label;
       document.getElementById("rawInfo").textContent = "Mode: " + mode + " | Warna: " + warna;
+    }
+
+    async function kirimPerintah(mode, warna, labelStatus, warnaAktif) {
+      try {
+        const res = await fetch(FIREBASE_URL, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mode: mode, warna: warna })
+        });
+        if (!res.ok) {
+          document.getElementById("statusText").textContent = "GAGAL KIRIM (" + res.status + ")";
+          return;
+        }
+        document.getElementById("bulbMerah").className = "bulb " + (warnaAktif === "merah" ? "merah-on" : "merah-off");
+        document.getElementById("bulbKuning").className = "bulb " + (warnaAktif === "kuning" ? "kuning-on" : "kuning-off");
+        document.getElementById("bulbHijau").className = "bulb " + (warnaAktif === "hijau" ? "hijau-on" : "hijau-off");
+        document.getElementById("statusText").textContent = labelStatus;
+        document.getElementById("rawInfo").textContent = "Mode: " + mode + " | Warna: " + warna;
+      } catch (err) {
+        document.getElementById("statusText").textContent = "GAGAL MENGIRIM PERINTAH";
+        document.getElementById("rawInfo").textContent = "Cek koneksi atau Firebase Rules";
+      }
     }
 
     async function cekFirebase() {
