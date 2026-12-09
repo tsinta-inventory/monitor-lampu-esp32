@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ESP32 Smart Lamp Controller</title>
+  <title>Monitor Lampu ESP32</title>
   <style>
     * {
       box-sizing: border-box;
@@ -11,8 +11,8 @@
     body {
       margin: 0;
       font-family: "Segoe UI", Arial, sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
+      background: #f1f5f9;
+      color: #0f172a;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -20,30 +20,33 @@
       padding: 16px;
     }
     .card {
-      background: #1e293b;
+      background: #ffffff;
       padding: 20px;
-      border-radius: 14px;
+      border-radius: 16px;
       width: 100%;
       max-width: 360px;
       text-align: center;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
     }
     h2 {
       margin: 0;
       font-size: 19px;
       letter-spacing: 0.4px;
+      color: #0f172a;
     }
     .pins {
       margin-top: 4px;
       font-size: 12px;
-      color: #94a3b8;
+      color: #475569;
     }
     .status {
       margin: 12px 0 14px;
-      padding: 8px 12px;
+      padding: 9px 12px;
       border-radius: 8px;
-      background: #0f172a;
-      color: #60a5fa;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
       font-weight: bold;
       font-size: 13px;
     }
@@ -53,8 +56,9 @@
       gap: 24px;
       margin: 12px 0 16px;
       padding: 12px;
-      border-radius: 10px;
-      background: #0f172a;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
     }
     .lamp-item {
       display: flex;
@@ -62,22 +66,22 @@
       align-items: center;
       gap: 6px;
       font-size: 11px;
-      color: #cbd5e1;
+      color: #334155;
       font-weight: bold;
     }
     .bulb {
       width: 40px;
       height: 40px;
       border-radius: 50%;
-      border: 2px solid #64748b;
+      border: 2px solid #cbd5e1;
       transition: 0.2s;
     }
-    .merah-off { background: #3f2326; }
-    .merah-on { background: #ef4444; box-shadow: 0 0 14px #ef4444; }
-    .kuning-off { background: #3e371b; }
-    .kuning-on { background: #eab308; box-shadow: 0 0 14px #eab308; }
-    .hijau-off { background: #1b3b28; }
-    .hijau-on { background: #22c55e; box-shadow: 0 0 14px #22c55e; }
+    .merah-off { background: #fee2e2; }
+    .merah-on { background: #ef4444; border-color: #dc2626; box-shadow: 0 0 14px rgba(239, 68, 68, 0.55); }
+    .kuning-off { background: #fef9c3; }
+    .kuning-on { background: #eab308; border-color: #ca8a04; box-shadow: 0 0 14px rgba(234, 179, 8, 0.55); }
+    .hijau-off { background: #dcfce7; }
+    .hijau-on { background: #22c55e; border-color: #16a34a; box-shadow: 0 0 14px rgba(34, 197, 94, 0.55); }
     .btn {
       width: 100%;
       border: none;
@@ -97,14 +101,20 @@
       color: #ffffff;
     }
     .btn-stop-auto {
-      background: #475569;
-      color: #ffffff;
+      background: #e2e8f0;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+    }
+    .btn-off {
+      background: #f8fafc;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
       margin-bottom: 14px;
     }
     .section-title {
       font-size: 12px;
       font-weight: bold;
-      color: #94a3b8;
+      color: #475569;
       margin-bottom: 8px;
       letter-spacing: 0.5px;
     }
@@ -131,21 +141,26 @@
       margin-bottom: 0;
       padding: 10px 6px;
     }
+    .note {
+      margin-top: 14px;
+      font-size: 11px;
+      color: #64748b;
+    }
   </style>
 </head>
 <body>
   <div class="card">
-    <h2>ESP32 LAMP CONTROL</h2>
+    <h2>MONITOR LAMPU ESP32</h2>
     <div class="pins">Pins: D21 (Merah) • D22 (Kuning) • D23 (Hijau)</div>
-    <div id="statusText" class="status">OTOMATIS (10 Detik) • MERAH</div>
+    <div id="statusText" class="status">OTOMATIS (10 Detik) • KUNING</div>
 
     <div class="lamps">
       <div class="lamp-item">
-        <div id="bulbMerah" class="bulb merah-on"></div>
+        <div id="bulbMerah" class="bulb merah-off"></div>
         <span>D21</span>
       </div>
       <div class="lamp-item">
-        <div id="bulbKuning" class="bulb kuning-off"></div>
+        <div id="bulbKuning" class="bulb kuning-on"></div>
         <span>D22</span>
       </div>
       <div class="lamp-item">
@@ -155,11 +170,15 @@
     </div>
 
     <button class="btn btn-auto" onclick="mulaiOtomatis()">
-      ▶ MODE OTOMATIS (10 DETIK)
+      MODE OTOMATIS (10 DETIK)
     </button>
 
     <button class="btn btn-stop-auto" onclick="stopOtomatis()">
-      ■ STOP OTOMATIS
+      STOP OTOMATIS
+    </button>
+
+    <button class="btn btn-off" onclick="stopOtomatis()">
+      STOP / LAMPU MATI
     </button>
 
     <div class="section-title">KONTROL MANUAL</div>
@@ -174,27 +193,33 @@
         HIJAU<br />(D23)
       </button>
     </div>
+
+    <div id="rawInfo" class="note">Mode: auto | Warna: kuning</div>
   </div>
 
   <script>
     const FIREBASE_URL = "https://led-nodemcu-56387-default-rtdb.asia-southeast1.firebasedatabase.app/lampu.json";
-    const URUTAN_WARNA = ["merah", "kuning", "hijau"];
+    const URUTAN_WARNA = ["kuning", "hijau", "merah"];
     let timerOtomatis = null;
     let indexWarna = 0;
 
     function tampilkanLampu(mode, warna) {
+      const m = mode || "stop";
       const w = warna || "mati";
+
       document.getElementById("bulbMerah").className = "bulb " + (w === "merah" ? "merah-on" : "merah-off");
       document.getElementById("bulbKuning").className = "bulb " + (w === "kuning" ? "kuning-on" : "kuning-off");
       document.getElementById("bulbHijau").className = "bulb " + (w === "hijau" ? "hijau-on" : "hijau-off");
 
       let teks = "STOP / LAMPU MATI";
-      if (mode === "auto") {
+      if (m === "auto") {
         teks = "OTOMATIS (10 Detik) • " + w.toUpperCase();
-      } else if (mode === "manual" && ["merah", "kuning", "hijau"].includes(w)) {
+      } else if (m === "manual" && ["merah", "kuning", "hijau"].includes(w)) {
         teks = "MANUAL - " + w.toUpperCase();
       }
+
       document.getElementById("statusText").textContent = teks;
+      document.getElementById("rawInfo").textContent = "Mode: " + m + " | Warna: " + w;
     }
 
     async function kirimFirebase(mode, warna) {
