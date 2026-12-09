@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitor Lampu ESP32</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .card {
+      background: #1e293b;
+      padding: 24px;
+      border-radius: 14px;
+      width: 90%;
+      max-width: 340px;
+      text-align: center;
+    }
+    .status {
+      margin: 12px 0 20px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #0f172a;
+      color: #60a5fa;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .lamps {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin: 16px 0;
+    }
+    .lamp-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .bulb {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 2px solid #64748b;
+      transition: 0.2s;
+    }
+    .merah-off { background: #3f2326; }
+    .merah-on { background: #ef4444; box-shadow: 0 0 16px #ef4444; }
+    .kuning-off { background: #3e371b; }
+    .kuning-on { background: #eab308; box-shadow: 0 0 16px #eab308; }
+    .hijau-off { background: #1b3b28; }
+    .hijau-on { background: #22c55e; box-shadow: 0 0 16px #22c55e; }
+    .note {
+      margin-top: 16px;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>MONITOR LAMPU ESP32</h2>
+    <div id="statusText" class="status">MEMUAT STATUS...</div>
+    <div class="lamps">
+      <div class="lamp-item">
+        <div id="bulbMerah" class="bulb merah-off"></div>
+        <span>D21</span>
+      </div>
+      <div class="lamp-item">
+        <div id="bulbKuning" class="bulb kuning-off"></div>
+        <span>D22</span>
+      </div>
+      <div class="lamp-item">
+        <div id="bulbHijau" class="bulb hijau-off"></div>
+        <span>D23</span>
+      </div>
+    </div>
+    <div id="rawInfo" class="note">Menghubungkan ke Firebase...</div>
+  </div>
+
+  <script>
+    const FIREBASE_URL = "https://led-nodemcu-56387-default-rtdb.asia-southeast1.firebasedatabase.app/lampu.json";
+
+    function updateLampu(data) {
+      const mode = (data && data.mode) ? data.mode : "-";
+      const warna = (data && data.warna) ? data.warna : "mati";
+
+      document.getElementById("bulbMerah").className = "bulb " + (warna === "merah" ? "merah-on" : "merah-off");
+      document.getElementById("bulbKuning").className = "bulb " + (warna === "kuning" ? "kuning-on" : "kuning-off");
+      document.getElementById("bulbHijau").className = "bulb " + (warna === "hijau" ? "hijau-on" : "hijau-off");
+
+      let label = "STATUS: " + mode.toUpperCase() + " (" + warna.toUpperCase() + ")";
+      if (mode === "auto") label = "OTOMATIS (10 DETIK) • " + warna.toUpperCase();
+      else if (mode === "stop") label = "STOP / LAMPU MATI";
+      else if (mode === "manual") label = "MANUAL - " + warna.toUpperCase();
+
+      document.getElementById("statusText").textContent = label;
+      document.getElementById("rawInfo").textContent = "Mode: " + mode + " | Warna: " + warna;
+    }
+
+    async function cekFirebase() {
+      try {
+        const res = await fetch(FIREBASE_URL + "?t=" + Date.now());
+        const data = await res.json();
+        updateLampu(data);
+      } catch (err) {
+        document.getElementById("statusText").textContent = "GAGAL MEMUAT DATA";
+        document.getElementById("rawInfo").textContent = "Periksa koneksi internet";
+      }
+    }
+
+    cekFirebase();
+    setInterval(cekFirebase, 1500);
+  </script>
+</body>
+</html>
